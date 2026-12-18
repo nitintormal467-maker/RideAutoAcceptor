@@ -32,4 +32,3 @@ jobs:
         with:
           name: RideAutoAcceptor-APK
           path: app/build/outputs/apk/debug/app-debug.apk
-Verification: कोडमध्ये
