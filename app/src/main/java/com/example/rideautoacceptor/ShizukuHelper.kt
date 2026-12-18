@@ -17,7 +17,19 @@ object ShizukuHelper {
     fun tapViaAdb(x: Int, y: Int) {
         if (!isShizukuReady()) return
         try {
-            Shizuku.newProcess(arrayOf("input", "tap", x.toString(), y.toString()), null, null)
+            val method = Shizuku::class.java.getDeclaredMethod(
+                "newProcess",
+                Array<String>::class.java,
+                Array<String>::class.java,
+                String::class.java
+            )
+            method.isAccessible = true
+            method.invoke(
+                null,
+                arrayOf("input", "tap", x.toString(), y.toString()),
+                null,
+                null
+            )
         } catch (e: Exception) {
             e.printStackTrace()
         }
