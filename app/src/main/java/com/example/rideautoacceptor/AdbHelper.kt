@@ -1,7 +1,8 @@
 package com.example.rideautoacceptor
 
 import android.content.Context
-import io.github.muntashirakon.adb.AdbConnectionManager
+import android.os.Build
+import io.github.muntashirakon.adb.AbsAdbConnectionManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.security.KeyPair
@@ -10,13 +11,13 @@ import java.security.PrivateKey
 import java.security.cert.Certificate
 
 object AdbHelper {
-    private var manager: AdbConnectionManager? = null
+    private var manager: AbsAdbConnectionManager? = null
     var isConnected: Boolean = false
         private set
 
-    private fun getManager(context: Context): AdbConnectionManager {
+    private fun getManager(context: Context): AbsAdbConnectionManager {
         if (manager == null) {
-            manager = object : AdbConnectionManager() {
+            manager = object : AbsAdbConnectionManager() {
                 private val keyPair: KeyPair by lazy {
                     val kpg = KeyPairGenerator.getInstance("RSA")
                     kpg.initialize(2048)
@@ -25,6 +26,7 @@ object AdbHelper {
                 override fun getPrivateKey(): PrivateKey = keyPair.private
                 override fun getCertificate(): Certificate = throw UnsupportedOperationException("Use self-signed cert")
                 override fun getDeviceName(): String = "RideAutoAcceptor"
+                override fun getApi(): Int = Build.VERSION.SDK_INT
             }
         }
         return manager!!
