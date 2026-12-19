@@ -1,67 +1,99 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="20dp">
+    android:layout_height="match_parent">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Ride Auto Acceptor Settings"
-        android:textSize="22sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="16dp"/>
-
-    <EditText
-        android:id="@+id/etMinFare"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Min Fare (₹)"
-        android:inputType="number" />
+        android:orientation="vertical"
+        android:padding="20dp">
 
-    <EditText
-        android:id="@+id/etMaxFare"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Max Fare (₹)"
-        android:inputType="number"
-        android:layout_marginTop="8dp"/>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Ride Auto Acceptor Settings"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="16dp" />
 
-    <EditText
-        android:id="@+id/etDestination"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Go Destination (उदा. Chikhali, Pimpri)"
-        android:layout_marginTop="8dp"/>
+        <EditText
+            android:id="@+id/etMinFare"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Min Fare (₹)"
+            android:inputType="number" />
 
-    <Button
-        android:id="@+id/btnSave"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Save Settings"
-        android:layout_marginTop="16dp"/>
+        <EditText
+            android:id="@+id/etMaxFare"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Max Fare (₹)"
+            android:inputType="number"
+            android:layout_marginTop="8dp" />
 
-    <Switch
-        android:id="@+id/switchEnable"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Auto Accept ON / OFF"
-        android:textSize="18sp"
-        android:layout_marginTop="16dp"/>
+        <EditText
+            android:id="@+id/etDestination"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Go Destination एरिया (उदा. Chikhali, Pimpri, Wakad)"
+            android:layout_marginTop="8dp" />
 
-    <Button
-        android:id="@+id/btnAccessibility"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="1. Accessibility Permission द्या"
-        android:layout_marginTop="20dp"/>
+        <Switch
+            android:id="@+id/switchGoDest"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Go Destination मोड ON / OFF"
+            android:textSize="16sp"
+            android:layout_marginTop="12dp" />
 
-    <Button
-        android:id="@+id/btnShizuku"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="2. Shizuku Permission (Ola साठी)"
-        android:layout_marginTop="8dp"/>
+        <Button
+            android:id="@+id/btnSave"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Save Settings"
+            android:layout_marginTop="12dp" />
 
-</LinearLayout>
+        <Switch
+            android:id="@+id/switchEnable"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Auto Accept ON / OFF"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginTop="16dp" />
+
+        <Button
+            android:id="@+id/btnAccessibility"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Ola / Uber Helper सुरू करा (Accessibility)"
+            android:layout_marginTop="16dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Accepted Trip History:"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginTop="20dp" />
+
+        <TextView
+            android:id="@+id/tvHistory"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="अजून कोणतीही ट्रिप ॲक्सेप्ट झालेली नाही."
+            android:textSize="14sp"
+            android:padding="12dp"
+            android:background="#EEEEEE"
+            android:layout_marginTop="8dp" />
+
+        <Button
+            android:id="@+id/btnClearHistory"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Clear History"
+            android:layout_marginTop="8dp" />
+
+    </LinearLayout>
+</ScrollView>
