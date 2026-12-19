@@ -64,18 +64,18 @@ class MainActivity : AppCompatActivity() {
                 .putString("targetAddress", dest)
                 .apply()
 
-            Toast.makeText(this, "सेटिंग्ज सेव्ह झाल्या!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "सेटिंग्ज सेव्ह झाल्या", Toast.LENGTH_SHORT).show()
         }
 
         switchGoDest.setOnCheckedChangeListener { _, isChecked ->
             prefs.edit().putBoolean("goDestEnabled", isChecked).apply()
-            val msg = if (isChecked) "Go Destination मोड सुरू झाला" else "Normal मोड (₹0–₹9000) सुरू झाला"
+            val msg = if (isChecked) "Go Destination मोड सुरू झाला" else "Normal मोड (₹0-₹9000) सुरू झाला"
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
 
         switchEnable.setOnCheckedChangeListener { _, isChecked ->
             prefs.edit().putBoolean("isEnabled", isChecked).apply()
-            val msg = if (isChecked) "Auto-Accept सुरू झाले" else "Auto-Accept बंद झाले"
+            val msg = if (isChecked) "Auto Accept सुरू झाले" else "Auto Accept बंद झाले"
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
 
@@ -87,61 +87,70 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
         }
 
+        btnClearHistory.setOnClickListener {
+            prefs.edit().remove("tripHistory").apply()
+            loadHistory()
+            Toast.makeText(this, "हिस्टरी साफ केली", Toast.LENGTH_SHORT).show()
+        }
+
         btnAdbConnect.setOnClickListener {
-            val ip = etAdbIp.text.toString().trim()
+            val host = etAdbIp.text.toString().trim()
             val pairPort = etPairPort.text.toString().toIntOrNull()
             val pairCode = etPairCode.text.toString().trim()
             val connectPort = etConnectPort.text.toString().toIntOrNull()
 
-            if (ip.isEmpty() || pairPort == null || pairCode.isEmpty() || connectPort == null) {
-                Toast.makeText(this, "कृपया IP, Pairing Port, Code आणि Connect Port सर्व भरा!", Toast.LENGTH_SHORT).show()
+            if (host.isEmpty() || pairPort == null || pairCode.isEmpty() || connectPort == null) {
+                Toast.makeText(this, "कृपया सर्व 4 रकाने अचूक भरा", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
-            prefs.edit().putString("adbIp", ip).apply()
-            tvAdbStatus.text = "ADB Status: कनेक्ट होत आहे..."
+            prefs.edit().putString("adbIp", host).apply()
+            tvAdbStatus.text = "ADB Status: कनेक्ट होत आहे... ⏳"
 
             CoroutineScope(Dispatchers.Main).launch {
-                val ok = withContext(Dispatchers.IO) {
-                    AdbHelper.pairAndConnect(this@MainActivity, ip, pairPort, pairCode, connectPort)
+                val success = withContext(Dispatchers.IO) {
+                    AdbHelper.pairAndConnect(
+                        this@MainActivity,
+                        host,
+                        pairPort,
+                        pairCode,
+                        connectPort
+                    )
                 }
-                if (ok) {
+
+                if (success) {
                     tvAdbStatus.text = "ADB Status: कनेक्ट झाले ✅ (Ola तयार)"
                     Toast.makeText(this@MainActivity, "Wireless ADB कनेक्ट झाले!", Toast.LENGTH_SHORT).show()
                 } else {
-                    tvAdbStatus.text = "ADB Status: अयशस्वी ❌ (Port/Code तपासा)"
-                    Toast.makeText(this@MainActivity, "कनेक्ट झाले नाही. पुन्हा तपासा.", Toast.LENGTH_SHORT).show()
+                    tvAdbStatus.text = "ADB Status: अयशस्वी ❌\n${AdbHelper.lastError}"
+                    Toast.makeText(this@MainActivity, AdbHelper.lastError, Toast.LENGTH_LONG).show()
                 }
             }
         }
 
-        btnClearHistory.setOnClickListener {
-            prefs.edit().putString("tripHistory", "").apply()
-            loadHistory()
-            Toast.makeText(this, "हिस्ट्री साफ झाली", Toast.LENGTH_SHORT).show()
-        }
-
-        updateAdbStatus()
         loadHistory()
+        updateAdbStatus()
     }
 
     override fun onResume() {
         super.onResume()
-        updateAdbStatus()
         loadHistory()
+        updateAdbStatus()
     }
 
     private fun updateAdbStatus() {
-        tvAdbStatus.text = if (AdbHelper.isConnected) {
-            "ADB Status: कनेक्ट झाले ✅ (Ola तयार)"
-        } else {
-            "ADB Status: डिस्कनेक्टेड ❌"
+        if (AdbHelper.isConnected) {
+            tvAdbStatus.text = "ADB Status: कनेक्ट झाले ✅ (Ola तयार)"
         }
     }
 
     private fun loadHistory() {
         val prefs = getSharedPreferences("RidePrefs", Context.MODE_PRIVATE)
-        val history = prefs.getString("tripHistory", "") ?: ""
-        tvHistory.text = if (history.isBlank()) "अजून कोणतीही ट्रिप ॲक्सेप्ट झालेली नाही." else history
+        val history = prefs.getString("tripHistory", "")
+        tvHistory.text = if (history.isNullOrBlank()) {
+            "अजून कोणतीही ट्रिप ॲक्सेप्ट झालेली नाही."
+        } else {
+            history
+        }
     }
 }
