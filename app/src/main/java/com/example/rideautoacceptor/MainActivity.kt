@@ -10,10 +10,15 @@ import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var tvHistory: TextView
+    private lateinit var tvAdbStatus: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -28,8 +33,17 @@ class MainActivity : AppCompatActivity() {
         val switchEnable = findViewById<Switch>(R.id.switchEnable)
         val btnSave = findViewById<Button>(R.id.btnSave)
         val btnAccessibility = findViewById<Button>(R.id.btnAccessibility)
+        val btnDevOptions = findViewById<Button>(R.id.btnDeveloperOptions)
         val btnClearHistory = findViewById<Button>(R.id.btnClearHistory)
         tvHistory = findViewById(R.id.tvHistory)
+
+        // Wireless ADB UI
+        val etAdbIp = findViewById<EditText>(R.id.etAdbIp)
+        val etPairPort = findViewById<EditText>(R.id.etPairPort)
+        val etPairCode = findViewById<EditText>(R.id.etPairCode)
+        val etConnectPort = findViewById<EditText>(R.id.etConnectPort)
+        val btnAdbConnect = findViewById<Button>(R.id.btnAdbConnect)
+        tvAdbStatus = findViewById(R.id.tvAdbStatus)
 
         // जुन्या सेटिंग्ज लोड करा
         etMin.setText(prefs.getInt("minFare", 0).toString())
@@ -37,6 +51,7 @@ class MainActivity : AppCompatActivity() {
         etDest.setText(prefs.getString("targetAddress", ""))
         switchGoDest.isChecked = prefs.getBoolean("goDestEnabled", false)
         switchEnable.isChecked = prefs.getBoolean("isEnabled", false)
+        etAdbIp.setText(prefs.getString("adbIp", "127.0.0.1"))
 
         btnSave.setOnClickListener {
             val min = etMin.text.toString().toIntOrNull() ?: 0
@@ -68,18 +83,60 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
 
+        btnDevOptions.setOnClickListener {
+            startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
+        }
+
+        btnAdbConnect.setOnClickListener {
+            val ip = etAdbIp.text.toString().trim()
+            val pairPort = etPairPort.text.toString().toIntOrNull()
+            val pairCode = etPairCode.text.toString().trim()
+            val connectPort = etConnectPort.text.toString().toIntOrNull()
+
+            if (ip.isEmpty() || pairPort == null || pairCode.isEmpty() || connectPort == null) {
+                Toast.makeText(this, "कृपया IP, Pairing Port, Code आणि Connect Port सर्व भरा!", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            prefs.edit().putString("adbIp", ip).apply()
+            tvAdbStatus.text = "ADB Status: कनेक्ट होत आहे..."
+
+            CoroutineScope(Dispatchers.Main).launch {
+                val ok = withContext(Dispatchers.IO) {
+                    AdbHelper.pairAndConnect(this@MainActivity, ip, pairPort, pairCode, connectPort)
+                }
+                if (ok) {
+                    tvAdbStatus.text = "ADB Status: कनेक्ट झाले ✅ (Ola तयार)"
+                    Toast.makeText(this@MainActivity, "Wireless ADB कनेक्ट झाले!", Toast.LENGTH_SHORT).show()
+                } else {
+                    tvAdbStatus.text = "ADB Status: अयशस्वी ❌ (Port/Code तपासा)"
+                    Toast.makeText(this@MainActivity, "कनेक्ट झाले नाही. पुन्हा तपासा.", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
         btnClearHistory.setOnClickListener {
             prefs.edit().putString("tripHistory", "").apply()
             loadHistory()
             Toast.makeText(this, "हिस्ट्री साफ झाली", Toast.LENGTH_SHORT).show()
         }
 
+        updateAdbStatus()
         loadHistory()
     }
 
     override fun onResume() {
         super.onResume()
+        updateAdbStatus()
         loadHistory()
+    }
+
+    private fun updateAdbStatus() {
+        tvAdbStatus.text = if (AdbHelper.isConnected) {
+            "ADB Status: कनेक्ट झाले ✅ (Ola तयार)"
+        } else {
+            "ADB Status: डिस्कनेक्टेड ❌"
+        }
     }
 
     private fun loadHistory() {
