@@ -1,16 +1,3 @@
-SSLHandshakeException: Read error: ... Failure in SSL library, usually a protocol error
-error:04000044:RSA routines:OPENSSL_internal:internal error
-```[span_0](start_span)[span_0](end_span)
-
-**हे का होत आहे?**
-आपण **`AdbHelper.kt`** मध्ये `AndroidKeyStore` वापरून RSA की तयार केली आहे. `AndroidKeyStore` मधून मिळालेली `PrivateKey` ही **hardware-backed** असते—ती TLS/SSL (BoringSSL/Conscrypt) हँडशेकमध्ये वापरताना `libadb-android` मध्ये `RSA routines: OPENSSL_internal:internal error` देते[span_1](start_span)[span_1](end_span).
-
-**यावर अगदी सोपा आणि खात्रीशीर उपाय:**
-`AndroidKeyStore` ऐवजी **साधा सॉफ्टवेअर RSA `KeyPairGenerator` (in-memory)** आणि एक साधे **स्वतः तयार केलेले X.509 Certificate** वापरावे लागेल—म्हणजे `OPENSSL_internal` एरर येणार नाही आणि पेअरिंग तसेच कनेक्शन दोन्ही व्यवस्थित चालतील.
-
-तुम्ही **`app/src/main/java/com/example/rideautoacceptor/AdbHelper.kt`** उघडून खालीलप्रमाणे **`getOrCreateKeyAndCert()`** न वापरता **संपूर्ण फाईल** अपडेट करा (यासाठी कोणत्याही नवीन लायब्ररीची गरज नाही—आधीच असलेल्या `libadb-android` आणि Android मधील क्लास वापरले आहेत):
-
-```kotlin
 package com.example.rideautoacceptor
 
 import android.content.Context
@@ -50,7 +37,6 @@ object AdbHelper {
         return Pair(cachedKeyPair!!.private, cachedCert!!)
     }
 
-    // साधे Self-Signed X.509 Certificate तयार करणारे फंक्शन (कोणतीही बाह्य लायब्ररी न वापरता)
     private fun generateSelfSignedCert(keyPair: KeyPair): Certificate {
         val now = System.currentTimeMillis()
         val notBefore = Date(now - 24L * 60 * 60 * 1000)
@@ -90,18 +76,16 @@ object AdbHelper {
             return derTlv(0x17, sdf.format(date).toByteArray(Charsets.US_ASCII))
         }
 
-        // sha256WithRSAEncryption OID: 1.2.840.113549.1.1.11
         val sha256WithRsaAlgId = derSeq(
             derOid(byteArrayOf(0x2A, 0x86.toByte(), 0x48, 0x86.toByte(), 0xF7.toByte(), 0x0D, 0x01, 0x01, 0x0B)),
             byteArrayOf(0x05, 0x00)
         )
-        // CN=RideAutoAcceptor
         val cnAttr = derSeq(
             derOid(byteArrayOf(0x55, 0x04, 0x03)),
             derTlv(0x0C, "RideAutoAcceptor".toByteArray(Charsets.UTF_8))
         )
         val name = derSeq(derSet(cnAttr))
-        val version = derTlv(0xA0, derInt(BigInteger.valueOf(2))) // v3
+        val version = derTlv(0xA0, derInt(BigInteger.valueOf(2)))
         val serial = derInt(BigInteger.valueOf(now))
         val validity = derSeq(derUtcTime(notBefore), derUtcTime(notAfter))
         val spki = keyPair.public.encoded
