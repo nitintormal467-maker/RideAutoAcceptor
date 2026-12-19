@@ -67,8 +67,62 @@
             android:id="@+id/btnAccessibility"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Ola / Uber Helper सुरू करा (Accessibility)"
+            android:text="1. Ola / Uber Helper सुरू करा (Accessibility)"
             android:layout_marginTop="16dp" />
+
+        <Button
+            android:id="@+id/btnDeveloperOptions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="2. Developer Options (Wireless Debugging)"
+            android:layout_marginTop="8dp" />
+
+        <TextView
+            android:id="@+id/tvAdbStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="ADB Status: डिस्कनेक्टेड ❌"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:layout_marginTop="16dp" />
+
+        <EditText
+            android:id="@+id/etAdbIp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="IP Address (उदा. 127.0.0.1)"
+            android:layout_marginTop="6dp" />
+
+        <EditText
+            android:id="@+id/etPairPort"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Pairing Port (Pair device मध्ये दिसणारा)"
+            android:inputType="number"
+            android:layout_marginTop="6dp" />
+
+        <EditText
+            android:id="@+id/etPairCode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="6-digit Pairing Code"
+            android:inputType="number"
+            android:layout_marginTop="6dp" />
+
+        <EditText
+            android:id="@+id/etConnectPort"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Connect Port (Wireless debugging मुख्य पेजवरचा)"
+            android:inputType="number"
+            android:layout_marginTop="6dp" />
+
+        <Button
+            android:id="@+id/btnAdbConnect"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Connect Wireless ADB"
+            android:layout_marginTop="8dp" />
 
         <TextView
             android:layout_width="wrap_content"
